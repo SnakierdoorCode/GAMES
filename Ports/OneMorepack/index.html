@@ -91,8 +91,8 @@ body {
 	z-index: 1;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/SnakierdoorCode/GAMES@main/Ports/OneMorepack/index.icon.png" />
-		<link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/SnakierdoorCode/GAMES@main/Ports/OneMorepack/index.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -105,31 +105,27 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="https://cdn.jsdelivr.net/gh/SnakierdoorCode/GAMES@main/Ports/OneMorepack/index.png" alt="">
+			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
+		<script src="index.js"></script>
 		<script>
-const GODOT_CDN_BASE = 'https://cdn.jsdelivr.net/gh/SnakierdoorCode/GAMES@main/Ports/OneMorepack/';
-		</script>
-		<script src="https://cdn.jsdelivr.net/gh/SnakierdoorCode/GAMES@main/Ports/OneMorepack/index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":`${GODOT_CDN_BASE}index`,"mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":92090660,[`${GODOT_CDN_BASE}index.wasm`]:37902138},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":92188500,"index.wasm":37902138},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const CHUNKED_ASSETS = { 'index.pck': 5, 'index.wasm': 2 };
 const nativeFetch = window.fetch.bind(window);
 window.fetch = async function (input, init) {
 	const requestUrl = input instanceof Request ? input.url : input.toString();
-	const assetUrl = new URL(requestUrl, document.baseURI);
-	const assetName = assetUrl.pathname.split('/').pop();
+	const assetName = new URL(requestUrl, document.baseURI).pathname.split('/').pop();
 	const partCount = CHUNKED_ASSETS[assetName];
 	if (!partCount) {
 		return nativeFetch(input, init);
 	}
 
 	const parts = await Promise.all(Array.from({ length: partCount }, async (_, index) => {
-		const partUrl = new URL(`${assetName}.part${index + 1}`, GODOT_CDN_BASE);
+		const partUrl = new URL(`${assetName}.part${index + 1}`, document.baseURI);
 		const response = await nativeFetch(partUrl, init);
 		if (!response.ok) {
 			throw new Error(`Failed loading asset part '${partUrl.pathname}'`);
