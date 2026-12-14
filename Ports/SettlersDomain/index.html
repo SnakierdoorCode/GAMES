@@ -124,24 +124,32 @@ window.fetch = async function (input, init) {
 		return nativeFetch(input, init);
 	}
 
-	const parts = await Promise.all(Array.from({ length: partCount }, async (_, index) => {
-		const partUrl = new URL(`${assetName}.part${index + 1}`, CDN_BASE);
-		const response = await nativeFetch(partUrl, init);
-		if (!response.ok) {
-			throw new Error(`Failed loading asset part '${partUrl.pathname}' (${response.status})`);
-		}
-		return response.arrayBuffer();
-	}));
-
-	const totalLength = parts.reduce((total, part) => total + part.byteLength, 0);
-	const combined = new Uint8Array(totalLength);
-	let offset = 0;
-	parts.forEach((part) => {
-		combined.set(new Uint8Array(part), offset);
-		offset += part.byteLength;
+	const stream = new ReadableStream({
+		async start(controller) {
+			try {
+				for (let index = 0; index < partCount; index++) {
+					const partUrl = new URL(`${assetName}.part${index + 1}`, CDN_BASE);
+					const response = await nativeFetch(partUrl, init);
+					if (!response.ok) {
+						throw new Error(`Failed loading asset part '${partUrl.pathname}' (${response.status})`);
+					}
+					const reader = response.body.getReader();
+					while (true) {
+						const { done, value } = await reader.read();
+						if (done) {
+							break;
+						}
+						controller.enqueue(value);
+					}
+				}
+				controller.close();
+			} catch (error) {
+				controller.error(error);
+			}
+		},
 	});
 
-	return new Response(combined, {
+	return new Response(stream, {
 		headers: { 'Content-Type': assetName.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' },
 	});
 };
