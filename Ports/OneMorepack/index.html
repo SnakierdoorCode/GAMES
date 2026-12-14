@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<base href="https://cdn.jsdelivr.net/gh/SnakierdoorCode/GAMES@main/Ports/OneMorepack/">
+		<base href="https://raw.githack.com/SnakierdoorCode/GAMES/main/Ports/OneMorepack/">
 		<title>One More Pack</title>
 		<style>
 html, body, #canvas {
@@ -92,8 +92,7 @@ body {
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
+		<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -115,6 +114,7 @@ body {
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":92188500,"index.wasm":37902138},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const CHUNKED_ASSETS = { 'index.pck': 5, 'index.wasm': 2 };
+
 const nativeFetch = window.fetch.bind(window);
 window.fetch = async function (input, init) {
 	const requestUrl = input instanceof Request ? input.url : input.toString();
@@ -132,6 +132,7 @@ window.fetch = async function (input, init) {
 		}
 		return response.arrayBuffer();
 	}));
+
 	const totalLength = parts.reduce((total, part) => total + part.byteLength, 0);
 	const combined = new Uint8Array(totalLength);
 	let offset = 0;
@@ -139,11 +140,11 @@ window.fetch = async function (input, init) {
 		combined.set(new Uint8Array(part), offset);
 		offset += part.byteLength;
 	});
+
 	return new Response(combined, {
 		headers: { 'Content-Type': assetName.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' },
 	});
 };
-const engine = new Engine(GODOT_CONFIG);
 
 (function () {
 	const statusOverlay = document.getElementById('status');
@@ -192,6 +193,13 @@ const engine = new Engine(GODOT_CONFIG);
 		initializing = false;
 	}
 
+	if (typeof Engine === 'undefined') {
+		displayFailureNotice('Error: index.js failed to load from the CDN (Engine is not defined). Check your network or repository path.');
+		return;
+	}
+
+	const engine = new Engine(GODOT_CONFIG);
+
 	const missing = Engine.getMissingFeatures({
 		threads: GODOT_THREADS_ENABLED,
 	});
@@ -204,7 +212,6 @@ const engine = new Engine(GODOT_CONFIG);
 			} catch (err) {
 				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
 			}
-			// There's a chance that installing the service worker would fix the issue
 			Promise.race([
 				serviceWorkerRegistrationPromise.then((registration) => {
 					if (registration != null) {
@@ -212,18 +219,15 @@ const engine = new Engine(GODOT_CONFIG);
 					}
 					return registration;
 				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
 				new Promise((resolve) => {
 					setTimeout(() => resolve(), 2000);
 				}),
 			]).then(() => {
-				// Reload if there was no error.
 				window.location.reload();
 			}).catch((err) => {
 				console.error('Error while registering service worker:', err);
 			});
 		} else {
-			// Display the message as usual
 			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
 			displayFailureNotice(missingMsg + missing.join('\n'));
 		}
@@ -247,4 +251,3 @@ const engine = new Engine(GODOT_CONFIG);
 		</script>
 	</body>
 </html>
-
